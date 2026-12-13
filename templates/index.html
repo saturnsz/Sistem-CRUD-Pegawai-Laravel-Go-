@@ -20,7 +20,7 @@
         }
 
         .container {
-            max-width: 960px;
+            max-width: 1024px;
             margin: 0 auto;
         }
 
@@ -89,18 +89,21 @@
         }
 
         input[type="text"],
-        input[type="number"] {
+        input[type="number"],
+        select {
             flex: 1;
-            min-width: 180px;
+            min-width: 160px;
             padding: 10px 14px;
             border: 1px solid #d1d5db;
             border-radius: 8px;
             font-size: 14px;
+            background-color: #ffffff;
             outline: none;
             transition: border-color 0.2s;
         }
 
-        input:focus {
+        input:focus,
+        select:focus {
             border-color: #2563eb;
         }
 
@@ -129,6 +132,11 @@
 
         .btn-success {
             background-color: #059669;
+            color: #ffffff;
+        }
+
+        .btn-dark {
+            background-color: #374151;
             color: #ffffff;
         }
 
@@ -189,6 +197,15 @@
 
         tbody tr:hover {
             background-color: #f8fafc;
+        }
+
+        .badge-dept {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
         }
 
         .badge-jabatan {
@@ -269,7 +286,8 @@
             margin-bottom: 6px;
         }
 
-        .form-group input {
+        .form-group input,
+        .form-group select {
             width: 100%;
         }
 
@@ -302,15 +320,31 @@
             </div>
         </div>
 
-        <!-- Card 1: Form Tambah Pegawai (Hanya tampil jika Admin) -->
+        <!-- Card 1: Form Tambah Departemen & Pegawai (Khusus Admin) -->
         {{ if .isAdmin }}
         <div class="card">
-            <div class="card-title">Tambah Pegawai Baru</div>
+            <div class="card-title">Kelola Master Departemen & Tambah Pegawai</div>
+
+            <!-- Form singkat tambah departemen -->
+            <form id="formDepartemen" class="form-row"
+                style="margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed #e5e7eb;">
+                <input type="text" id="inputNamaDept" placeholder="Nama departemen baru (misal: Operations, R&D)..."
+                    required>
+                <button type="submit" class="btn btn-dark">+ Tambah Departemen</button>
+            </form>
+
+            <!-- Form tambah pegawai dengan pilihan relasi departemen -->
             <form id="formTambah" class="form-row">
                 <input type="text" id="inputNama" placeholder="Nama lengkap (misal: Waya)" required>
-                <input type="text" id="inputJabatan" placeholder="Jabatan (misal: Web)" required>
+                <select id="inputDepartemen" required>
+                    <option value="">-- Pilih Departemen --</option>
+                    {{ range .departemens }}
+                    <option value="{{ .ID }}">{{ .Nama }}</option>
+                    {{ end }}
+                </select>
+                <input type="text" id="inputJabatan" placeholder="Jabatan (misal: AI Engineer)" required>
                 <input type="number" id="inputGaji" placeholder="Gaji (misal: 15000000)" required>
-                <button type="submit" class="btn btn-success">+ Simpan</button>
+                <button type="submit" class="btn btn-success">+ Simpan Pegawai</button>
             </form>
         </div>
         {{ end }}
@@ -319,8 +353,16 @@
         <div class="card">
             <div class="card-title">Filter & Data Pegawai</div>
             <form method="GET" action="/" class="form-row" style="margin-bottom: 16px;">
-                <input type="text" name="nama" value="{{ .nama }}" placeholder="Cari berdasarkan nama...">
-                <input type="text" name="jabatan" value="{{ .jabatan }}" placeholder="Filter jabatan (misal: Web)...">
+                <input type="text" name="nama" value="{{ .nama }}" placeholder="Cari nama pegawai...">
+                <select name="departemen_id">
+                    <option value="">Semua Departemen</option>
+                    {{ range .departemens }}
+                    <option value="{{ .ID }}" {{ if eq (printf "%d" .ID) $.departemenID }}selected{{ end }}>
+                        {{ .Nama }}
+                    </option>
+                    {{ end }}
+                </select>
+                <input type="text" name="jabatan" value="{{ .jabatan }}" placeholder="Filter jabatan...">
                 <button type="submit" class="btn btn-primary">Cari</button>
                 <a href="/" class="btn btn-secondary">Reset</a>
             </form>
@@ -330,6 +372,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Nama Pegawai</th>
+                        <th>Departemen</th>
                         <th>Jabatan</th>
                         <th>Gaji (Rp)</th>
                         {{ if .isAdmin }}
@@ -342,6 +385,13 @@
                     <tr>
                         <td>#{{ .ID }}</td>
                         <td><strong>{{ .Nama }}</strong></td>
+                        <td>
+                            {{ if .Departemen }}
+                            <span class="badge-dept">{{ .Departemen.Nama }}</span>
+                            {{ else }}
+                            <span style="color: #9ca3af;">-</span>
+                            {{ end }}
+                        </td>
                         <td><span class="badge-jabatan">{{ .Jabatan }}</span></td>
                         <td class="gaji-text" data-gaji="{{ .Gaji }}">Rp {{ .Gaji }}</td>
                         {{ if $.isAdmin }}
@@ -355,7 +405,7 @@
                     </tr>
                     {{ else }}
                     <tr>
-                        <td colspan="{{ if .isAdmin }}5{{ else }}4{{ end }}" class="empty-state">
+                        <td colspan="{{ if .isAdmin }}6{{ else }}5{{ end }}" class="empty-state">
                             Data pegawai tidak ditemukan. Coba ubah kata kunci filter atau tambahkan data baru.
                         </td>
                     </tr>
@@ -365,7 +415,7 @@
         </div>
     </div>
 
-    <!-- Modal Popup Edit Pegawai (Hanya dirender jika Admin) -->
+    <!-- Modal Popup Edit Pegawai (Khusus Admin) -->
     {{ if .isAdmin }}
     <div id="modalEdit" class="modal-overlay">
         <div class="modal-box">
@@ -378,6 +428,14 @@
                 <div class="form-group">
                     <label for="editNama">Nama Pegawai</label>
                     <input type="text" id="editNama" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDepartemen">Departemen</label>
+                    <select id="editDepartemen" required>
+                        {{ range .departemens }}
+                        <option value="{{ .ID }}">{{ .Nama }}</option>
+                        {{ end }}
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="editJabatan">Jabatan</label>
@@ -397,7 +455,7 @@
     {{ end }}
 
     <script>
-        // 1. Format angka gaji ke format Rupiah (untuk semua role)
+        // 1. Format angka gaji ke format Rupiah
         document.querySelectorAll('.gaji-text').forEach(el => {
             const nilai = parseInt(el.dataset.gaji, 10);
             if (!isNaN(nilai)) {
@@ -405,13 +463,35 @@
             }
         });
 
-        // 2. Script CRUD khusus Admin (hanya aktif jika elemen formTambah ada di halaman)
+        // 2. Tambah Departemen Baru (POST /departemen)
+        const formDepartemen = document.getElementById('formDepartemen');
+        if (formDepartemen) {
+            formDepartemen.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const namaDept = document.getElementById('inputNamaDept').value;
+                const res = await fetch('/departemen', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nama: namaDept })
+                });
+
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    const err = await res.json();
+                    alert(err.error || 'Gagal menambahkan departemen.');
+                }
+            });
+        }
+
+        // 3. Script CRUD Pegawai (Khusus Admin)
         const formTambah = document.getElementById('formTambah');
         if (formTambah) {
             formTambah.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 const payload = {
                     nama: document.getElementById('inputNama').value,
+                    departemen_id: parseInt(document.getElementById('inputDepartemen').value, 10),
                     jabatan: document.getElementById('inputJabatan').value,
                     gaji: parseInt(document.getElementById('inputGaji').value, 10)
                 };
@@ -442,6 +522,7 @@
                     const hasil = await res.json();
                     document.getElementById('editId').value = hasil.data.id;
                     document.getElementById('editNama').value = hasil.data.nama;
+                    document.getElementById('editDepartemen').value = hasil.data.departemen_id || '';
                     document.getElementById('editJabatan').value = hasil.data.jabatan;
                     document.getElementById('editGaji').value = hasil.data.gaji;
 
@@ -454,6 +535,7 @@
                 const id = document.getElementById('editId').value;
                 const payload = {
                     nama: document.getElementById('editNama').value,
+                    departemen_id: parseInt(document.getElementById('editDepartemen').value, 10),
                     jabatan: document.getElementById('editJabatan').value,
                     gaji: parseInt(document.getElementById('editGaji').value, 10)
                 };

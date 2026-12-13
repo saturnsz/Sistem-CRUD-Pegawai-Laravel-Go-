@@ -37,16 +37,18 @@ func SetupRouter() *gin.Engine {
 	protected := r.Group("")
 	protected.Use(middleware.AuthRequired())
 	{
-		// Dashboard Web UI
 		protected.GET("/", controllers.ShowDashboardUI)
+
+		// Endpoint Tambah Departemen (Khusus Admin)
+		protected.POST("/departemen", middleware.AdminOnly(), controllers.CreateDepartemen)
 
 		pegawaiGroup := protected.Group("/pegawai")
 		{
-			// Akses Baca (Read-Only): Admin & User Biasa boleh akses
+			// Read-Only: Admin & User Biasa
 			pegawaiGroup.GET("", controllers.GetAllPegawai)
 			pegawaiGroup.GET("/:id", controllers.GetPegawaiByID)
 
-			// Akses Tulis (Create, Update, Delete): KHUSUS ADMIN
+			// Write: Khusus Admin
 			adminOnly := pegawaiGroup.Group("")
 			adminOnly.Use(middleware.AdminOnly())
 			{

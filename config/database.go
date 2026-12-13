@@ -34,21 +34,44 @@ func ConnectDatabase() {
 		panic("Gagal terhubung ke database XAMPP: " + err.Error())
 	}
 
-	// Buat/update tabel 'pegawais' dan 'users' secara otomatis
-	database.AutoMigrate(&models.Pegawai{}, &models.User{})
+	// Urutan penting: Migrasi Departemen dulu sebelum Pegawai
+	database.AutoMigrate(&models.Departemen{}, &models.Pegawai{}, &models.User{})
 	DB = database
 
-	// Seeder otomatis akun Admin pertama jika tabel users masih kosong
-	var count int64
-	DB.Model(&models.User{}).Count(&count)
-	if count == 0 {
+	// 1. Seeder otomatis Departemen awal
+	var deptCount int64
+	DB.Model(&models.Departemen{}).Count(&deptCount)
+	if deptCount == 0 {
+		defaultDepts := []models.Departemen{
+			{Nama: "IT"},
+			{Nama: "HRD"},
+			{Nama: "Finance"},
+			{Nama: "Marketing"},
+		}
+		DB.Create(&defaultDepts)
+		fmt.Println("Seeder: 4 Departemen awal berhasil dibuat (IT, HRD, Finance, Marketing)")
+	}
+
+	// Hubungkan data pegawai lama yang belum punya departemen ke departemen pertama (IT)
+	var firstDept models.Departemen
+	if err := DB.Order("id asc").First(&firstDept).Error; err == nil {
+		DB.Model(&models.Pegawai{}).Where("departemen_id IS NULL").Update("departemen_id", firstDept.ID)
+	}
+
+	// 2. Seeder otomatis akun Admin
+	var userCount int64
+	DB.Model(&models.User{}).Count(&userCount)
+	if userCount == 0 {
 		hashedPassword, _ := bcrypt.GenerateFromPassword([]byte("password123"), bcrypt.DefaultCost)
 		admin := models.User{
 			Nama:     "Admin Perusahaan",
 			Email:    "admin@gmail.com",
 			Password: string(hashedPassword),
+			Role:     "admin",
 		}
 		DB.Create(&admin)
 		fmt.Println("Seeder: Akun default dibuat (admin@gmail.com / password123)")
+	} else {
+		DB.Model(&models.User{}).Where("email = ?", "admin@gmail.com").Update("role", "admin")
 	}
 }
