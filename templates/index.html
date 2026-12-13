@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Data Pegawai - Go</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 32px 16px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #111827;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-left: 6px;
+        }
+
+        .role-admin {
+            background-color: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .role-user {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .badge-total {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: #374151;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background-color: #059669;
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-warning {
+            background-color: #fef3c7;
+            color: #b45309;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background-color: #fee2e2;
+            color: #dc2626;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .aksi-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        thead {
+            background-color: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 14px;
+        }
+
+        th {
+            color: #4b5563;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: background-color 0.15s;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge-jabatan {
+            background-color: #ecfdf5;
+            color: #047857;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .gaji-text {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px;
+            color: #6b7280;
+        }
+
+        /* Styling Modal Popup Edit */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(17, 24, 39, 0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            color: #111827;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Daftar Pegawai Perusahaan</h1>
+                <p style="font-size: 13px; color: #6b7280; margin-top: 4px;">
+                    Login sebagai: <strong>{{ .userName }}</strong>
+                    {{ if .isAdmin }}
+                    <span class="role-badge role-admin">Admin</span>
+                    {{ else }}
+                    <span class="role-badge role-user">User (Read-Only)</span>
+                    {{ end }}
+                </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="badge-total">Total: {{ .total }} Pegawai</span>
+                <a href="/logout" class="btn btn-danger" style="padding: 8px 14px;">Logout</a>
+            </div>
+        </div>
+
+        <!-- Card 1: Form Tambah Pegawai (Hanya tampil jika Admin) -->
+        {{ if .isAdmin }}
+        <div class="card">
+            <div class="card-title">Tambah Pegawai Baru</div>
+            <form id="formTambah" class="form-row">
+                <input type="text" id="inputNama" placeholder="Nama lengkap (misal: Waya)" required>
+                <input type="text" id="inputJabatan" placeholder="Jabatan (misal: Web)" required>
+                <input type="number" id="inputGaji" placeholder="Gaji (misal: 15000000)" required>
+                <button type="submit" class="btn btn-success">+ Simpan</button>
+            </form>
+        </div>
+        {{ end }}
+
+        <!-- Card 2: Pencarian & Tabel Data -->
+        <div class="card">
+            <div class="card-title">Filter & Data Pegawai</div>
+            <form method="GET" action="/" class="form-row" style="margin-bottom: 16px;">
+                <input type="text" name="nama" value="{{ .nama }}" placeholder="Cari berdasarkan nama...">
+                <input type="text" name="jabatan" value="{{ .jabatan }}" placeholder="Filter jabatan (misal: Web)...">
+                <button type="submit" class="btn btn-primary">Cari</button>
+                <a href="/" class="btn btn-secondary">Reset</a>
+            </form>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Pegawai</th>
+                        <th>Jabatan</th>
+                        <th>Gaji (Rp)</th>
+                        {{ if .isAdmin }}
+                        <th>Aksi</th>
+                        {{ end }}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ range .pegawai }}
+                    <tr>
+                        <td>#{{ .ID }}</td>
+                        <td><strong>{{ .Nama }}</strong></td>
+                        <td><span class="badge-jabatan">{{ .Jabatan }}</span></td>
+                        <td class="gaji-text" data-gaji="{{ .Gaji }}">Rp {{ .Gaji }}</td>
+                        {{ if $.isAdmin }}
+                        <td>
+                            <div class="aksi-group">
+                                <button class="btn btn-warning btn-edit" data-id="{{ .ID }}">Edit</button>
+                                <button class="btn btn-danger btn-hapus" data-id="{{ .ID }}">Hapus</button>
+                            </div>
+                        </td>
+                        {{ end }}
+                    </tr>
+                    {{ else }}
+                    <tr>
+                        <td colspan="{{ if .isAdmin }}5{{ else }}4{{ end }}" class="empty-state">
+                            Data pegawai tidak ditemukan. Coba ubah kata kunci filter atau tambahkan data baru.
+                        </td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Popup Edit Pegawai (Hanya dirender jika Admin) -->
+    {{ if .isAdmin }}
+    <div id="modalEdit" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Edit Data Pegawai</h2>
+                <button type="button" class="btn-close" onclick="tutupModalEdit()">&times;</button>
+            </div>
+            <form id="formEdit">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editNama">Nama Pegawai</label>
+                    <input type="text" id="editNama" required>
+                </div>
+                <div class="form-group">
+                    <label for="editJabatan">Jabatan</label>
+                    <input type="text" id="editJabatan" required>
+                </div>
+                <div class="form-group">
+                    <label for="editGaji">Gaji (Rp)</label>
+                    <input type="number" id="editGaji" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="tutupModalEdit()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {{ end }}
+
+    <script>
+        // 1. Format angka gaji ke format Rupiah (untuk semua role)
+        document.querySelectorAll('.gaji-text').forEach(el => {
+            const nilai = parseInt(el.dataset.gaji, 10);
+            if (!isNaN(nilai)) {
+                el.textContent = 'Rp ' + nilai.toLocaleString('id-ID');
+            }
+        });
+
+        // 2. Script CRUD khusus Admin (hanya aktif jika elemen formTambah ada di halaman)
+        const formTambah = document.getElementById('formTambah');
+        if (formTambah) {
+            formTambah.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const payload = {
+                    nama: document.getElementById('inputNama').value,
+                    jabatan: document.getElementById('inputJabatan').value,
+                    gaji: parseInt(document.getElementById('inputGaji').value, 10)
+                };
+
+                const res = await fetch('/pegawai', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    const err = await res.json();
+                    alert(err.error || 'Gagal menambahkan data pegawai.');
+                }
+            });
+
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', async function () {
+                    const id = this.dataset.id;
+                    const res = await fetch('/pegawai/' + id);
+                    if (!res.ok) {
+                        alert('Data pegawai tidak ditemukan.');
+                        return;
+                    }
+
+                    const hasil = await res.json();
+                    document.getElementById('editId').value = hasil.data.id;
+                    document.getElementById('editNama').value = hasil.data.nama;
+                    document.getElementById('editJabatan').value = hasil.data.jabatan;
+                    document.getElementById('editGaji').value = hasil.data.gaji;
+
+                    document.getElementById('modalEdit').classList.add('active');
+                });
+            });
+
+            document.getElementById('formEdit').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const id = document.getElementById('editId').value;
+                const payload = {
+                    nama: document.getElementById('editNama').value,
+                    jabatan: document.getElementById('editJabatan').value,
+                    gaji: parseInt(document.getElementById('editGaji').value, 10)
+                };
+
+                const res = await fetch('/pegawai/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    const err = await res.json();
+                    alert(err.error || 'Gagal memperbarui data pegawai.');
+                }
+            });
+
+            document.querySelectorAll('.btn-hapus').forEach(btn => {
+                btn.addEventListener('click', async function () {
+                    if (!confirm('Yakin ingin menghapus data pegawai ini?')) return;
+
+                    const id = this.dataset.id;
+                    const res = await fetch('/pegawai/' + id, { method: 'DELETE' });
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        const err = await res.json();
+                        alert(err.error || 'Gagal menghapus data.');
+                    }
+                });
+            });
+        }
+
+        function tutupModalEdit() {
+            const modal = document.getElementById('modalEdit');
+            if (modal) modal.classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>
