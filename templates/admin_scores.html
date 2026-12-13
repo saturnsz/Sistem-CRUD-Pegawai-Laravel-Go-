@@ -137,6 +137,25 @@
             font-weight: 700;
             font-size: 13px;
         }
+
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .filter-row input,
+            .filter-row select,
+            .filter-row .btn {
+                width: 100%;
+                min-width: 0;
+                text-align: center;
+            }
+
+            .filter-row input,
+            .filter-row select {
+                text-align: left;
+            }
+        }
     </style>
 </head>
 
@@ -176,7 +195,8 @@
                     <a href="/admin/nilai" class="btn btn-secondary">Reset</a>
                 </form>
 
-                <table>
+                <div class="table-responsive">
+                <table class="responsive-table">
                     <thead>
                         <tr>
                             <th>Rank</th>
@@ -192,29 +212,31 @@
                     <tbody>
                         {{ range .summaries }}
                         <tr>
-                            <td><strong>#{{ .Rank }}</strong></td>
-                            <td><strong>{{ .Nama }}</strong></td>
-                            <td style="color: #64748b;">{{ .Email }}</td>
-                            <td><span class="track-pill">{{ .Track }}</span></td>
-                            <td>{{ .TotalPercobaan }}x</td>
-                            <td><strong>{{ .SkorTertinggi }} / 100</strong></td>
-                            <td><span class="xp-badge">{{ .TotalPoin }} XP</span></td>
-                            <td>{{ .PredikatAkhir }}</td>
+                            <td data-label="Rank"><strong>#{{ .Rank }}</strong></td>
+                            <td data-label="Nama Pegawai"><strong>{{ .Nama }}</strong></td>
+                            <td data-label="Email" style="color: #64748b;">{{ .Email }}</td>
+                            <td data-label="Role Track"><span class="track-pill">{{ .Track }}</span></td>
+                            <td data-label="Percobaan">{{ .TotalPercobaan }}x</td>
+                            <td data-label="Skor Tertinggi"><strong>{{ .SkorTertinggi }} / 100</strong></td>
+                            <td data-label="Total Poin"><span class="xp-badge">{{ .TotalPoin }} XP</span></td>
+                            <td data-label="Predikat">{{ .PredikatAkhir }}</td>
                         </tr>
                         {{ else }}
                         <tr>
-                            <td colspan="8" style="text-align: center; color: #64748b; padding: 24px;">
+                            <td colspan="8" class="empty-cell" style="text-align: center; color: #64748b; padding: 24px;">
                                 Belum ada data user yang terdaftar.
                             </td>
                         </tr>
                         {{ end }}
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <div class="card">
                 <h2 style="font-size: 17px; color: #0f172a; margin-bottom: 14px;">Log Pengerjaan Quiz Terbaru</h2>
-                <table>
+                <div class="table-responsive">
+                <table class="responsive-table">
                     <thead>
                         <tr>
                             <th>Nama User</th>
@@ -228,22 +250,23 @@
                     <tbody>
                         {{ range .logTerbaru }}
                         <tr>
-                            <td><strong>{{ .User.Nama }}</strong></td>
-                            <td><span class="track-pill">{{ .Track }}</span></td>
-                            <td>{{ .Benar }} / {{ .TotalSoal }}</td>
-                            <td><strong>{{ .Skor }}</strong></td>
-                            <td style="color: #059669; font-weight: 700;">+{{ .PoinDidapat }} XP</td>
-                            <td>{{ .Predikat }}</td>
+                            <td data-label="Nama User"><strong>{{ .User.Nama }}</strong></td>
+                            <td data-label="Track"><span class="track-pill">{{ .Track }}</span></td>
+                            <td data-label="Jawaban Benar">{{ .Benar }} / {{ .TotalSoal }}</td>
+                            <td data-label="Nilai"><strong>{{ .Skor }}</strong></td>
+                            <td data-label="Poin Didapat" style="color: #059669; font-weight: 700;">+{{ .PoinDidapat }} XP</td>
+                            <td data-label="Predikat">{{ .Predikat }}</td>
                         </tr>
                         {{ else }}
                         <tr>
-                            <td colspan="6" style="text-align: center; color: #64748b; padding: 20px;">
+                            <td colspan="6" class="empty-cell" style="text-align: center; color: #64748b; padding: 20px;">
                                 Belum ada aktivitas pengerjaan quiz.
                             </td>
                         </tr>
                         {{ end }}
                     </tbody>
                 </table>
+                </div>
             </div>
         </main>
     </div>

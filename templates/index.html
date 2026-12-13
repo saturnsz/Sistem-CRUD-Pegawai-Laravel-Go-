@@ -329,6 +329,47 @@
             justify-content: flex-end;
             gap: 10px;
             margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .form-row input[type="text"],
+            .form-row input[type="number"],
+            .form-row select,
+            .form-row .btn {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .pagination-bar {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .pagination-buttons {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .pagination-buttons .btn {
+                flex: 1;
+            }
+
+            .modal-box {
+                padding: 18px 16px;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
         }
     </style>
 </head>
@@ -406,7 +447,8 @@
                 </a>
             </form>
 
-            <table>
+            <div class="table-responsive">
+            <table class="responsive-table">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -422,19 +464,19 @@
                 <tbody>
                     {{ range .pegawai }}
                     <tr>
-                        <td>#{{ .ID }}</td>
-                        <td><strong>{{ .Nama }}</strong></td>
-                        <td>
+                        <td data-label="ID">#{{ .ID }}</td>
+                        <td data-label="Nama Pegawai"><strong>{{ .Nama }}</strong></td>
+                        <td data-label="Departemen">
                             {{ if .Departemen }}
                             <span class="badge-dept">{{ .Departemen.Nama }}</span>
                             {{ else }}
                             <span style="color: #9ca3af;">-</span>
                             {{ end }}
                         </td>
-                        <td><span class="badge-jabatan">{{ .Jabatan }}</span></td>
-                        <td class="gaji-text" data-gaji="{{ .Gaji }}">Rp {{ .Gaji }}</td>
+                        <td data-label="Jabatan"><span class="badge-jabatan">{{ .Jabatan }}</span></td>
+                        <td data-label="Gaji (Rp)" class="gaji-text" data-gaji="{{ .Gaji }}">Rp {{ .Gaji }}</td>
                         {{ if $.isAdmin }}
-                        <td>
+                        <td data-label="Aksi">
                             <div class="aksi-group">
                                 <button class="btn btn-warning btn-edit" data-id="{{ .ID }}">Edit</button>
                                 <button class="btn btn-danger btn-hapus" data-id="{{ .ID }}">Hapus</button>
@@ -444,13 +486,14 @@
                     </tr>
                     {{ else }}
                     <tr>
-                        <td colspan="{{ if .isAdmin }}6{{ else }}5{{ end }}" class="empty-state">
+                        <td colspan="{{ if .isAdmin }}6{{ else }}5{{ end }}" class="empty-state empty-cell">
                             Data pegawai tidak ditemukan. Coba ubah kata kunci filter atau tambahkan data baru.
                         </td>
                     </tr>
                     {{ end }}
                 </tbody>
             </table>
+            </div>
 
             <!-- Navigasi Pagination (Mempertahankan Filter Pencarian Aktif) -->
             <div class="pagination-bar">

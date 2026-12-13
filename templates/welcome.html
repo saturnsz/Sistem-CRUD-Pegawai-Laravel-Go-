@@ -138,13 +138,30 @@
         }
 
         .btn {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             padding: 11px 20px;
             border-radius: 10px;
             font-size: 14px;
             font-weight: 700;
             text-decoration: none;
             transition: opacity 0.2s;
+        }
+
+        .ui-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ui-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
         .btn:hover {
@@ -165,6 +182,26 @@
             background: #e2e8f0;
             color: #334155;
         }
+
+        @media (max-width: 640px) {
+            .hero-banner {
+                padding: 20px 18px;
+            }
+
+            .hero-banner h1 {
+                font-size: 21px;
+            }
+
+            .track-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-row .btn {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 
@@ -174,7 +211,14 @@
 
         <main class="main-content">
             <div class="hero-banner">
-                <span class="hero-badge">TECHCORP QUEST • ONBOARDING PORTAL</span>
+                <span class="hero-badge" style="display: inline-flex; align-items: center; gap: 7px;">
+                    <span class="ui-icon" style="width:15px;height:15px;">
+                        <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.5 7H10.25M7.5 11H10.25M7.5 15H10.25M13.75 7H16.5M13.75 11H16.5M13.75 15H16.5M20 21V6.2C20 5.0799 20 4.51984 19.782 4.09202C19.5903 3.71569 19.2843 3.40973 18.908 3.21799C18.4802 3 17.9201 3 16.8 3H7.2C6.07989 3 5.51984 3 5.09202 3.21799C4.71569 3.40973 4.40973 3.71569 4.21799 4.09202C4 4.51984 4 5.0799 4 6.2V21M22 21H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    TECHCORP QUEST • ONBOARDING PORTAL
+                </span>
                 <h1>Selamat Datang di Perusahaan Kita, {{ .userName }}!</h1>
                 <p>
                     Anda masuk sebagai <strong>{{ .trackFullName }}</strong> ({{ .userEmail }}).
@@ -248,7 +292,14 @@
 
                 <div class="action-row">
                     {{ if not .isAdmin }}
-                    <a href="/quiz" class="btn btn-primary">Mulai Kerjakan Quiz Penilaian &rarr;</a>
+                    <a href="/quiz" class="btn btn-primary">
+                        <span class="ui-icon">
+                            <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3.33789 7C5.06694 4.01099 8.29866 2 12.0001 2C17.5229 2 22.0001 6.47715 22.0001 12C22.0001 17.5228 17.5229 22 12.0001 22C8.29866 22 5.06694 19.989 3.33789 17M12 16L16 12M16 12L12 8M16 12H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                        Mulai Kerjakan Quiz Penilaian
+                    </a>
                     {{ else }}
                     <a href="/admin/nilai" class="btn btn-primary">Lihat Rekap Nilai & Poin User &rarr;</a>
                     <a href="/pegawai-manager" class="btn btn-success">Kelola Data Pegawai &rarr;</a>

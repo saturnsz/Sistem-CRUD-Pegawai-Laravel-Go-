@@ -116,6 +116,7 @@
             padding: 18px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
             border: 1px solid #e2e8f0;
+            min-width: 0;
         }
 
         .syllabus-title {
@@ -204,6 +205,7 @@
             padding: 28px;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
             border: 1px solid #e2e8f0;
+            min-width: 0;
         }
 
         .viewer-header {
@@ -228,6 +230,7 @@
         .mode-tabs {
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
             margin-bottom: 22px;
             border-bottom: 2px solid #f1f5f9;
             padding-bottom: 12px;
@@ -399,6 +402,9 @@
         }
 
         .btn-complete {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             padding: 11px 20px;
             background: #059669;
             color: #ffffff;
@@ -414,6 +420,9 @@
         }
 
         .completed-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             background: #dcfce7;
             color: #15803d;
             padding: 10px 16px;
@@ -423,6 +432,9 @@
         }
 
         .btn-to-quiz {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             padding: 11px 18px;
             background: #eff6ff;
             color: #0284c7;
@@ -433,8 +445,67 @@
             text-decoration: none;
         }
 
+        .ui-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ui-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
         .btn-to-quiz:hover {
             background: #e0f2fe;
+        }
+
+        @media (max-width: 640px) {
+            .role-selector-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .viewer-card {
+                padding: 18px 16px;
+            }
+
+            .viewer-header h2 {
+                font-size: 19px;
+            }
+
+            .mode-tab {
+                flex: 1 1 140px;
+                text-align: center;
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .admin-video-box input {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .admin-video-box button {
+                width: 100%;
+            }
+
+            .viewer-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .viewer-footer form,
+            .btn-complete,
+            .btn-to-quiz,
+            .completed-status {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -445,7 +516,14 @@
 
         <main class="main-content">
             <div class="page-header">
-                <h1>Academy & Materi Pembelajaran</h1>
+                <h1 style="display: flex; align-items: center; gap: 10px;">
+                    <span class="ui-icon" style="width:24px;height:24px;color:#0284c7;">
+                        <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 7.8C5 6.11984 5 5.27976 5.32698 4.63803C5.6146 4.07354 6.07354 3.6146 6.63803 3.32698C7.27976 3 8.11984 3 9.8 3H14.2C15.8802 3 16.7202 3 17.362 3.32698C17.9265 3.6146 18.3854 4.07354 18.673 4.63803C19 5.27976 19 6.11984 19 7.8V21L12 17L5 21V7.8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    Academy & Materi Pembelajaran
+                </h1>
                 <p>Pilih role spesialisasi, pelajari materi baca maupun video sebelum mengikuti Quiz Penilaian.</p>
             </div>
 
@@ -582,19 +660,36 @@
                     <!-- FOOTER AKSI -->
                     <div class="viewer-footer">
                         {{ if .isCompleted }}
-                        <span class="completed-status">&#10003; Modul Ini Sudah Anda Selesaikan</span>
+                        <span class="completed-status">
+                            <span class="ui-icon">
+                                <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5 7.8C5 6.11984 5 5.27976 5.32698 4.63803C5.6146 4.07354 6.07354 3.6146 6.63803 3.32698C7.27976 3 8.11984 3 9.8 3H14.2C15.8802 3 16.7202 3 17.362 3.32698C17.9265 3.6146 18.3854 4.07354 18.673 4.63803C19 5.27976 19 6.11984 19 7.8V21L12 17L5 21V7.8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                            Modul Ini Sudah Anda Selesaikan
+                        </span>
                         {{ else }}
                         <form method="POST" action="/pembelajaran/{{ .activeModule.ID }}/selesai">
                             <input type="hidden" name="tab" value="{{ .activeTab }}">
                             <button type="submit" class="btn-complete">
-                                &#10003; Tandai Selesai Belajar {{ if not .isAdmin }}(+50 XP){{ end }}
+                                <span class="ui-icon">
+                                    <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M5 7.8C5 6.11984 5 5.27976 5.32698 4.63803C5.6146 4.07354 6.07354 3.6146 6.63803 3.32698C7.27976 3 8.11984 3 9.8 3H14.2C15.8802 3 16.7202 3 17.362 3.32698C17.9265 3.6146 18.3854 4.07354 18.673 4.63803C19 5.27976 19 6.11984 19 7.8V21L12 17L5 21V7.8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                                Simpan & Tandai Selesai {{ if not .isAdmin }}(+50 XP){{ end }}
                             </button>
                         </form>
                         {{ end }}
 
                         {{ if not .isAdmin }}
                         <a href="/quiz?track={{ .selectedTrack }}" class="btn-to-quiz">
-                            Lanjut Uji Pemahaman di Quiz {{ .selectedTrack }} &rarr;
+                            <span class="ui-icon">
+                                <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3.33789 7C5.06694 4.01099 8.29866 2 12.0001 2C17.5229 2 22.0001 6.47715 22.0001 12C22.0001 17.5228 17.5229 22 12.0001 22C8.29866 22 5.06694 19.989 3.33789 17M12 16L16 12M16 12L12 8M16 12H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                            Lanjut Uji Pemahaman di Quiz {{ .selectedTrack }}
                         </a>
                         {{ end }}
                     </div>

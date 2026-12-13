@@ -217,6 +217,7 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
+            flex-wrap: wrap;
             gap: 12px;
             margin-bottom: 12px;
         }
@@ -331,6 +332,7 @@
             color: #1e293b;
             line-height: 1.6;
             white-space: pre-line;
+            word-break: break-word;
             margin-bottom: 14px;
             padding-left: 56px;
         }
@@ -418,6 +420,7 @@
             color: #334155;
             line-height: 1.5;
             white-space: pre-line;
+            word-break: break-word;
         }
 
         .reply-form {
@@ -521,14 +524,45 @@
         }
 
         @media (max-width: 640px) {
+            .feed-header h1 {
+                font-size: 20px;
+            }
+
+            .composer-top {
+                gap: 10px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-box input {
+                flex: 1;
+                min-width: 0;
+            }
 
             .post-content,
             .post-actions {
                 padding-left: 0;
             }
 
+            .post-actions {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
             .comments-section {
-                margin-left: 10px;
+                margin-left: 8px;
+                padding-left: 10px;
+            }
+
+            .reply-form {
+                flex-wrap: wrap;
+            }
+
+            .reply-form input {
+                min-width: 0;
+                width: 100%;
             }
         }
     </style>
