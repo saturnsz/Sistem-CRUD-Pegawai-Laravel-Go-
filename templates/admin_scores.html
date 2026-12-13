@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekap Nilai & Poin Quiz User - Admin</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            color: #0f172a;
+        }
+
+        .page-header p {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #0284c7;
+        }
+
+        .stat-num {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 22px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        input,
+        select {
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #0284c7;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 13px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .track-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .xp-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        {{ template "sidebar" . }}
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Leaderboard & Nilai Quiz Pegawai</h1>
+                <p>Pemantauan total poin (XP), skor tertinggi, dan kesiapan divisi seluruh user</p>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-num">{{ .totalUser }}</div>
+                    <div class="stat-label">Total Pegawai (User) Terdaftar</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #059669;">
+                    <div class="stat-num">{{ .totalSemuaQuiz }}x</div>
+                    <div class="stat-label">Total Quiz Diselesaikan</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="font-size: 17px; color: #0f172a; margin-bottom: 14px;">Peringkat Total Poin & Nilai User</h2>
+                <form method="GET" action="/admin/nilai" class="filter-row">
+                    <input type="text" name="nama" value="{{ .searchNama }}" placeholder="Cari nama pegawai...">
+                    <select name="track">
+                        <option value="">Semua Role Track</option>
+                        <option value="FE" {{ if eq .filterTrack "FE" }}selected{{ end }}>Frontend (FE)</option>
+                        <option value="BE" {{ if eq .filterTrack "BE" }}selected{{ end }}>Backend (BE)</option>
+                        <option value="ML" {{ if eq .filterTrack "ML" }}selected{{ end }}>Machine Learning (ML)</option>
+                        <option value="DATA" {{ if eq .filterTrack "DATA" }}selected{{ end }}>Data (DATA)</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="/admin/nilai" class="btn btn-secondary">Reset</a>
+                </form>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Nama Pegawai</th>
+                            <th>Email</th>
+                            <th>Role Track</th>
+                            <th>Percobaan</th>
+                            <th>Skor Tertinggi</th>
+                            <th>Total Poin (XP)</th>
+                            <th>Predikat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .summaries }}
+                        <tr>
+                            <td><strong>#{{ .Rank }}</strong></td>
+                            <td><strong>{{ .Nama }}</strong></td>
+                            <td style="color: #64748b;">{{ .Email }}</td>
+                            <td><span class="track-pill">{{ .Track }}</span></td>
+                            <td>{{ .TotalPercobaan }}x</td>
+                            <td><strong>{{ .SkorTertinggi }} / 100</strong></td>
+                            <td><span class="xp-badge">{{ .TotalPoin }} XP</span></td>
+                            <td>{{ .PredikatAkhir }}</td>
+                        </tr>
+                        {{ else }}
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: #64748b; padding: 24px;">
+                                Belum ada data user yang terdaftar.
+                            </td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2 style="font-size: 17px; color: #0f172a; margin-bottom: 14px;">Log Pengerjaan Quiz Terbaru</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama User</th>
+                            <th>Track Diambil</th>
+                            <th>Jawaban Benar</th>
+                            <th>Nilai</th>
+                            <th>Poin Didapat</th>
+                            <th>Predikat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .logTerbaru }}
+                        <tr>
+                            <td><strong>{{ .User.Nama }}</strong></td>
+                            <td><span class="track-pill">{{ .Track }}</span></td>
+                            <td>{{ .Benar }} / {{ .TotalSoal }}</td>
+                            <td><strong>{{ .Skor }}</strong></td>
+                            <td style="color: #059669; font-weight: 700;">+{{ .PoinDidapat }} XP</td>
+                            <td>{{ .Predikat }}</td>
+                        </tr>
+                        {{ else }}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #64748b; padding: 20px;">
+                                Belum ada aktivitas pengerjaan quiz.
+                            </td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

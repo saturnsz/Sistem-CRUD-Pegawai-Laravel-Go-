@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Penilaian Skill - TechCorp Quest</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            color: #0f172a;
+        }
+
+        .page-header p {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 22px;
+        }
+
+        .result-banner {
+            background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .result-banner h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin: 18px 0;
+        }
+
+        .role-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            text-decoration: none;
+            color: #1e293b;
+            transition: all 0.2s;
+            display: block;
+            background: #f8fafc;
+        }
+
+        .role-card:hover,
+        .role-card.selected {
+            border-color: #0284c7;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .role-code {
+            display: inline-block;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .role-card h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .role-card p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        .btn-start {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #0284c7;
+            color: #ffffff;
+            font-weight: 700;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-start:hover {
+            background: #0369a1;
+        }
+
+        .soal-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            background: #f8fafc;
+        }
+
+        .soal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .opsi-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .opsi-label:hover {
+            border-color: #0284c7;
+            background: #f0f9ff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        {{ template "sidebar" . }}
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Quiz Penilaian Kompetensi Pegawai</h1>
+                <p>Pilih role spesialisasi Anda terlebih dahulu untuk memuat paket soal yang sesuai</p>
+            </div>
+
+            {{ if .hasilBaru }}
+            <div class="result-banner">
+                <h2>Quiz Selesai! Predikat Anda: {{ .hasilBaru.Predikat }}</h2>
+                <p>
+                    Track: <strong>{{ .hasilBaru.Track }}</strong> •
+                    Jawaban Benar: <strong>{{ .hasilBaru.Benar }} / {{ .hasilBaru.TotalSoal }}</strong> •
+                    Nilai Akhir: <strong>{{ .hasilBaru.Skor }} / 100</strong> •
+                    Bonus Poin: <strong>+{{ .hasilBaru.PoinDidapat }} XP</strong>
+                </p>
+            </div>
+            {{ end }}
+
+            {{ if not .mulaiQuiz }}
+            <!-- TAHAP 1: AMBIL ROLE DULU SEBELUM MULAI QUIZ -->
+            <div class="card">
+                <h2 style="font-size: 18px; color: #0f172a;">Langkah 1: Pilih Role Quiz Anda</h2>
+                <p style="font-size: 14px; color: #64748b; margin-top: 4px;">
+                    Klik salah satu kartu role di bawah ini, lalu tekan tombol <strong>Mulai Kerjakan Quiz</strong>.
+                </p>
+
+                <div class="role-grid">
+                    <a href="/quiz?track=FE" class="role-card {{ if eq .selectedTrack `FE` }}selected{{ end }}">
+                        <span class="role-code">FE</span>
+                        <h3>Frontend Engineer</h3>
+                        <p>Uji pemahaman HTML5, CSS Grid/Flexbox, JavaScript Async, & Virtual DOM.</p>
+                    </a>
+                    <a href="/quiz?track=BE" class="role-card {{ if eq .selectedTrack `BE` }}selected{{ end }}">
+                        <span class="role-code">BE</span>
+                        <h3>Backend Engineer</h3>
+                        <p>Uji pemahaman Golang, GORM Preload, Bcrypt, Middleware Gin, & HTTP Status.</p>
+                    </a>
+                    <a href="/quiz?track=ML" class="role-card {{ if eq .selectedTrack `ML` }}selected{{ end }}">
+                        <span class="role-code">ML</span>
+                        <h3>Machine Learning</h3>
+                        <p>Uji pemahaman Object Detection (mAP), Transfer Learning, Overfitting, & CBAM.</p>
+                    </a>
+                    <a href="/quiz?track=DATA" class="role-card {{ if eq .selectedTrack `DATA` }}selected{{ end }}">
+                        <span class="role-code">DATA</span>
+                        <h3>Data Analyst / Science</h3>
+                        <p>Uji pemahaman SQL Aggregation, Statistik Outlier, UTF-8 CSV, & Data Cleaning.</p>
+                    </a>
+                </div>
+
+                <div style="margin-top: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                    <a href="/quiz?track={{ .selectedTrack }}&start=1" class="btn-start">
+                        Mulai Kerjakan Quiz ({{ .trackFullName }}) &rarr;
+                    </a>
+                    <span style="font-size: 13px; color: #64748b;">5 Soal Pilihan Ganda • +10 XP per poin nilai</span>
+                </div>
+            </div>
+
+            <!-- RIWAYAT PENGERJAAN USER -->
+            <div class="card">
+                <h2 style="font-size: 17px; color: #0f172a; margin-bottom: 8px;">Riwayat Penilaian Terakhir Anda</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Track Role</th>
+                            <th>Benar</th>
+                            <th>Nilai (Skor)</th>
+                            <th>Poin Didapat</th>
+                            <th>Predikat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .riwayat }}
+                        <tr>
+                            <td><strong>{{ .Track }}</strong></td>
+                            <td>{{ .Benar }} / {{ .TotalSoal }}</td>
+                            <td><strong>{{ .Skor }}</strong></td>
+                            <td style="color: #059669; font-weight: 700;">+{{ .PoinDidapat }} XP</td>
+                            <td>{{ .Predikat }}</td>
+                        </tr>
+                        {{ else }}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #64748b; padding: 20px;">
+                                Belum ada riwayat quiz. Pilih role di atas untuk memulai penilaian pertama Anda!
+                            </td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+
+            {{ else }}
+            <!-- TAHAP 2: FORM PENGERJAAN SOAL QUIZ SESUAI ROLE -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                    <div>
+                        <h2 style="font-size: 18px; color: #0f172a;">Paket Soal: {{ .trackFullName }}</h2>
+                        <p style="font-size: 13px; color: #64748b;">Pilih satu jawaban paling tepat untuk setiap
+                            pertanyaan.</p>
+                    </div>
+                    <a href="/quiz?track={{ .selectedTrack }}"
+                        style="font-size: 13px; color: #dc2626; text-decoration: none; font-weight: 600;">
+                        &larr; Ganti Role
+                    </a>
+                </div>
+
+                <form method="POST" action="/quiz/submit">
+                    <input type="hidden" name="track" value="{{ .selectedTrack }}">
+
+                    {{ range .soalList }}
+                    <div class="soal-box">
+                        <div class="soal-title">{{ .ID }}. {{ .Pertanyaan }}</div>
+                        <label class="opsi-label">
+                            <input type="radio" name="q_{{ .ID }}" value="A" required>
+                            <span><strong>A.</strong> {{ .OpsiA }}</span>
+                        </label>
+                        <label class="opsi-label">
+                            <input type="radio" name="q_{{ .ID }}" value="B">
+                            <span><strong>B.</strong> {{ .OpsiB }}</span>
+                        </label>
+                        <label class="opsi-label">
+                            <input type="radio" name="q_{{ .ID }}" value="C">
+                            <span><strong>C.</strong> {{ .OpsiC }}</span>
+                        </label>
+                        <label class="opsi-label">
+                            <input type="radio" name="q_{{ .ID }}" value="D">
+                            <span><strong>D.</strong> {{ .OpsiD }}</span>
+                        </label>
+                    </div>
+                    {{ end }}
+
+                    <button type="submit" class="btn-start" style="background: #059669;">
+                        Kumpulkan Jawaban & Lihat Nilai
+                    </button>
+                </form>
+            </div>
+            {{ end }}
+        </main>
+    </div>
+</body>
+
+</html>

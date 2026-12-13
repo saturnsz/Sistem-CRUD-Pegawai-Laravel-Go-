@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrasi Akun - Sistem Manajemen Pegawai</title>
+    <title>Registrasi Pegawai - TechCorp Quest</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
         }
 
         body {
-            background-color: #f3f4f6;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -25,24 +25,33 @@
         .auth-card {
             background: #ffffff;
             width: 100%;
-            max-width: 420px;
+            max-width: 450px;
             padding: 32px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .badge-top {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0284c7;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
         }
 
         .auth-card h1 {
             font-size: 22px;
-            color: #111827;
+            color: #0f172a;
             margin-bottom: 6px;
-            text-align: center;
         }
 
         .subtitle {
             font-size: 14px;
-            color: #6b7280;
-            text-align: center;
-            margin-bottom: 24px;
+            color: #64748b;
+            margin-bottom: 22px;
         }
 
         .alert-error {
@@ -52,74 +61,73 @@
             border-radius: 8px;
             font-size: 13px;
             margin-bottom: 16px;
-            border: 1px solid #fecaca;
         }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 14px;
         }
 
         label {
             display: block;
             font-size: 13px;
             font-weight: 600;
-            color: #374151;
+            color: #334155;
             margin-bottom: 6px;
         }
 
-        input {
+        input,
+        select {
             width: 100%;
             padding: 10px 14px;
-            border: 1px solid #d1d5db;
+            border: 1px solid #cbd5e1;
             border-radius: 8px;
             font-size: 14px;
             outline: none;
+            background: #fff;
         }
 
-        input:focus {
-            border-color: #059669;
+        input:focus,
+        select:focus {
+            border-color: #0284c7;
         }
 
         .btn-register {
             width: 100%;
-            padding: 11px;
-            background-color: #059669;
+            padding: 12px;
+            background-color: #0284c7;
             color: #ffffff;
             border: none;
             border-radius: 8px;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             margin-top: 8px;
         }
 
         .btn-register:hover {
-            background-color: #047857;
+            background-color: #0369a1;
         }
 
         .auth-footer {
-            margin-top: 20px;
+            margin-top: 18px;
             text-align: center;
             font-size: 13px;
-            color: #4b5563;
+            color: #475569;
         }
 
         .auth-footer a {
-            color: #2563eb;
-            font-weight: 600;
+            color: #0284c7;
+            font-weight: 700;
             text-decoration: none;
-        }
-
-        .auth-footer a:hover {
-            text-decoration: underline;
         }
     </style>
 </head>
 
 <body>
     <div class="auth-card">
-        <h1>Buat Akun Baru</h1>
-        <p class="subtitle">Daftar untuk mengakses manajemen data pegawai</p>
+        <span class="badge-top">NEW PLAYER ONBOARDING</span>
+        <h1>Registrasi Pegawai Baru</h1>
+        <p class="subtitle">Pilih spesialisasi role Anda untuk bergabung di TechCorp</p>
 
         {{ if .error }}
         <div class="alert-error">{{ .error }}</div>
@@ -127,12 +135,23 @@
 
         <form method="POST" action="/register">
             <div class="form-group">
-                <label for="nama">Nama Lengkap</label>
+                <label for="nama">Nama Lengkap Pegawai</label>
                 <input type="text" id="nama" name="nama" value="{{ .nama }}" placeholder="Contoh: Waya" required>
             </div>
             <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" value="{{ .email }}" placeholder="waya@gmail.com" required>
+                <label for="email">Email Perusahaan / Pribadi</label>
+                <input type="email" id="email" name="email" value="{{ .email }}" placeholder="waya@techcorp.id"
+                    required>
+            </div>
+            <div class="form-group">
+                <label for="track">Pilih Role Spesialisasi Anda</label>
+                <select id="track" name="track" required>
+                    <option value="FE" {{ if eq .track "FE" }}selected{{ end }}>Frontend Engineer (FE)</option>
+                    <option value="BE" {{ if eq .track "BE" }}selected{{ end }}>Backend Engineer (BE)</option>
+                    <option value="ML" {{ if eq .track "ML" }}selected{{ end }}>Machine Learning Engineer (ML)</option>
+                    <option value="DATA" {{ if eq .track "DATA" }}selected{{ end }}>Data Analyst & Scientist (DATA)
+                    </option>
+                </select>
             </div>
             <div class="form-group">
                 <label for="password">Password (minimal 6 karakter)</label>
@@ -143,11 +162,21 @@
                 <input type="password" id="confirm_password" name="confirm_password" placeholder="Ulangi password"
                     required>
             </div>
-            <button type="submit" class="btn-register">Daftar Sekarang</button>
+            <div class="form-group">
+                <label for="domisili">Kota / Domisili</label>
+                <input type="text" id="domisili" name="domisili" value="{{ .domisili }}"
+                    placeholder="Contoh: Yogyakarta">
+            </div>
+            <div class="form-group">
+                <label for="bio">Bio / Ringkasan Keahlian Singkat (Opsional)</label>
+                <input type="text" id="bio" name="bio" value="{{ .bio }}"
+                    placeholder="Contoh: Tertarik di Computer Vision & Backend Go">
+            </div>
+            <button type="submit" class="btn-register">Daftar & Gabung Perusahaan</button>
         </form>
 
         <div class="auth-footer">
-            Sudah punya akun? <a href="/login">Masuk di sini</a>
+            Sudah punya akun pegawai? <a href="/login">Login di sini</a>
         </div>
     </div>
 </body>

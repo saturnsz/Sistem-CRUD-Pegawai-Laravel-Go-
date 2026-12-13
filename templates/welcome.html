@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Datang - TechCorp Quest</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 28px 30px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .hero-banner h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .hero-banner p {
+            font-size: 14px;
+            color: #e2e8f0;
+            line-height: 1.6;
+            max-width: 720px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #0284c7;
+        }
+
+        .stat-num {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.65;
+        }
+
+        .track-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .track-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .track-tag {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .track-box h3 {
+            font-size: 15px;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .track-box p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.45;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn-primary {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background: #059669;
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        {{ template "sidebar" . }}
+
+        <main class="main-content">
+            <div class="hero-banner">
+                <span class="hero-badge">TECHCORP QUEST • ONBOARDING PORTAL</span>
+                <h1>Selamat Datang di Perusahaan Kita, {{ .userName }}!</h1>
+                <p>
+                    Anda masuk sebagai <strong>{{ .trackFullName }}</strong> ({{ .userEmail }}).
+                    Portal ini digunakan untuk pengenalan tim teknologi TechCorp, evaluasi kompetensi melalui quiz,
+                    serta pemantauan perkembangan karier pegawai.
+                </p>
+            </div>
+
+            {{ if not .isAdmin }}
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-num">Level {{ .level }}</div>
+                    <div class="stat-label">{{ .gelar }}</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #059669;">
+                    <div class="stat-num">{{ .totalPoin }} XP</div>
+                    <div class="stat-label">Total Poin Terkumpul</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #7c3aed;">
+                    <div class="stat-num">{{ .skorTertinggi }} / 100</div>
+                    <div class="stat-label">Skor Quiz Tertinggi</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #d97706;">
+                    <div class="stat-num">{{ .totalPercobaan }}x</div>
+                    <div class="stat-label">Total Quiz Diselesaikan</div>
+                </div>
+            </div>
+            {{ else }}
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-num">{{ .userRole }}</div>
+                    <div class="stat-label">{{ .trackFullName }}</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #059669;">
+                    <div class="stat-num">Panel Admin</div>
+                    <div class="stat-label">Akses Rekap Nilai & Data Pegawai</div>
+                </div>
+            </div>
+            {{ end }}
+
+            <div class="card">
+                <h2>Perkenalan Divisi & Alur Penilaian</h2>
+                <p>
+                    Setiap pegawai baru memilih spesialisasi track untuk diuji melalui paket soal teknis.
+                    Hasil quiz akan menambah XP akun Anda serta menyinkronkan posisi dan estimasi gaji ke daftar
+                    pegawai aktif perusahaan.
+                </p>
+
+                <div class="track-grid">
+                    <div class="track-box">
+                        <span class="track-tag">FE</span>
+                        <h3>Frontend Engineer</h3>
+                        <p>Fokus pada HTML5 semantik, CSS Grid/Flexbox, JavaScript async, dan arsitektur UI modern.</p>
+                    </div>
+                    <div class="track-box">
+                        <span class="track-tag">BE</span>
+                        <h3>Backend Engineer</h3>
+                        <p>Fokus pada Golang, GORM, keamanan autentikasi Bcrypt, middleware Gin, dan REST API.</p>
+                    </div>
+                    <div class="track-box">
+                        <span class="track-tag">ML</span>
+                        <h3>Machine Learning</h3>
+                        <p>Fokus pada Computer Vision, metrik evaluasi mAP, Transfer Learning, dan optimasi model.</p>
+                    </div>
+                    <div class="track-box">
+                        <span class="track-tag">DATA</span>
+                        <h3>Data Analyst & Scientist</h3>
+                        <p>Fokus pada SQL agregasi & join, statistik tahan outlier, ekspor laporan, dan data cleaning.</p>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    {{ if not .isAdmin }}
+                    <a href="/quiz" class="btn btn-primary">Mulai Kerjakan Quiz Penilaian &rarr;</a>
+                    {{ else }}
+                    <a href="/admin/nilai" class="btn btn-primary">Lihat Rekap Nilai & Poin User &rarr;</a>
+                    <a href="/pegawai-manager" class="btn btn-success">Kelola Data Pegawai &rarr;</a>
+                    {{ end }}
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

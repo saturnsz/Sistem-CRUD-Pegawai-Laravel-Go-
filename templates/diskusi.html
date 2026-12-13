@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum Diskusi Pegawai - TechCorp Quest</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .diskusi-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.75fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .diskusi-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* HEADER */
+        .feed-header {
+            margin-bottom: 18px;
+        }
+
+        .feed-header h1 {
+            font-size: 24px;
+            color: #0f172a;
+        }
+
+        .feed-header p {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        /* COMPOSER CARD (BUAT POSTINGAN ALA TWITTER) */
+        .composer-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 18px;
+        }
+
+        .composer-top {
+            display: flex;
+            gap: 14px;
+        }
+
+        .avatar-md {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0284c7, #0f172a);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .composer-body {
+            flex: 1;
+        }
+
+        .composer-body textarea {
+            width: 100%;
+            border: none;
+            resize: none;
+            font-size: 15px;
+            color: #0f172a;
+            outline: none;
+            min-height: 76px;
+            line-height: 1.5;
+        }
+
+        .composer-body textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .composer-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 12px;
+            margin-top: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .tag-select {
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0369a1;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .composer-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .char-counter {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .btn-post {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-post:hover {
+            background: #0369a1;
+        }
+
+        /* FILTER TABS & SEARCH */
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .topic-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .pill:hover {
+            background: #f8fafc;
+        }
+
+        .pill.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 6px;
+        }
+
+        .search-box input {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        .search-box button {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: none;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* FEED POST CARD */
+        .post-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            margin-bottom: 16px;
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .post-author-info {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .author-name-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .author-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .badge-admin {
+            background: #fef3c7;
+            color: #b45309;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .badge-track {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .badge-tier {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .tier-gm {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .tier-master {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        .tier-expert {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .tier-contrib {
+            background: #ccfbf1;
+            color: #0f766e;
+        }
+
+        .tier-novice {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .post-meta {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .post-right-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topic-tag {
+            background: #f1f5f9;
+            color: #0284c7;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .btn-del-mini {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+
+        .btn-del-mini:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .post-content {
+            font-size: 15px;
+            color: #1e293b;
+            line-height: 1.6;
+            white-space: pre-line;
+            margin-bottom: 14px;
+            padding-left: 56px;
+        }
+
+        /* ACTION BAR (REPLY & LIKE) */
+        .post-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-left: 56px;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: none;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 999px;
+            transition: all 0.15s;
+        }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+            color: #0284c7;
+        }
+
+        .action-btn.liked {
+            color: #e11d48;
+            background: #ffe4e6;
+        }
+
+        /* COMMENTS / THREAD SECTION */
+        .comments-section {
+            margin-top: 14px;
+            margin-left: 56px;
+            padding-left: 14px;
+            border-left: 2px solid #e2e8f0;
+        }
+
+        .comment-item {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 11px 14px;
+            margin-bottom: 8px;
+        }
+
+        .comment-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .comment-author {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+
+        .avatar-xs {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #334155;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .comment-text {
+            font-size: 13.5px;
+            color: #334155;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .reply-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .reply-form input {
+            flex: 1;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        .reply-form input:focus {
+            border-color: #0284c7;
+        }
+
+        .reply-form button {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .reply-form button:hover {
+            background: #0284c7;
+        }
+
+        /* RIGHT SIDEBAR WIDGETS */
+        .widget-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            margin-bottom: 18px;
+        }
+
+        .widget-card h3 {
+            font-size: 15px;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .widget-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .w-stat {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .w-stat .num {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0284c7;
+        }
+
+        .w-stat .lbl {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .trend-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .trend-list li a {
+            display: flex;
+            justify-content: space-between;
+            text-decoration: none;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .trend-list li a:hover {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        @media (max-width: 640px) {
+
+            .post-content,
+            .post-actions {
+                padding-left: 0;
+            }
+
+            .comments-section {
+                margin-left: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        {{ template "sidebar" . }}
+
+        <main class="main-content">
+            <div class="feed-header">
+                <h1>Forum Diskusi Internal Pegawai</h1>
+                <p>Berbagi insight, tanya jawab teknis lintas divisi, dan kolaborasi tim TechCorp.</p>
+            </div>
+
+            <div class="diskusi-layout">
+                <!-- KOLOM UTAMA: COMPOSER & LINIMASA POSTINGAN -->
+                <div>
+                    <!-- FORM BUAT POSTINGAN BARU -->
+                    <div class="composer-card">
+                        <form method="POST" action="/diskusi">
+                            <div class="composer-top">
+                                <div class="avatar-md">{{ .inisial }}</div>
+                                <div class="composer-body">
+                                    <textarea id="postTextarea" name="konten" maxlength="500"
+                                        placeholder="Apa yang sedang kamu kerjakan atau ingin diskusikan hari ini, {{ .userName }}?"
+                                        required></textarea>
+                                </div>
+                            </div>
+                            <div class="composer-footer">
+                                <select name="kategori" class="tag-select">
+                                    <option value="GENERAL">#GENERAL (Umum)</option>
+                                    <option value="FE">#FE (Frontend)</option>
+                                    <option value="BE">#BE (Backend)</option>
+                                    <option value="ML">#ML (Machine Learning)</option>
+                                    <option value="DATA">#DATA (Data Analytics)</option>
+                                    <option value="TANYA">#TANYA (Diskusi Soal)</option>
+                                </select>
+                                <div class="composer-actions">
+                                    <span id="charCount" class="char-counter">0 / 500</span>
+                                    <button type="submit" class="btn-post">Posting</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- FILTER TOPIK & PENCARIAN -->
+                    <div class="filter-bar">
+                        <div class="topic-pills">
+                            <a href="/diskusi" class="pill {{ if eq .filterKategori `` }}active{{ end }}">Semua</a>
+                            <a href="/diskusi?kategori=GENERAL" class="pill {{ if eq .filterKategori `GENERAL` }}active{{ end }}">#GENERAL</a>
+                            <a href="/diskusi?kategori=FE" class="pill {{ if eq .filterKategori `FE` }}active{{ end }}">#FE</a>
+                            <a href="/diskusi?kategori=BE" class="pill {{ if eq .filterKategori `BE` }}active{{ end }}">#BE</a>
+                            <a href="/diskusi?kategori=ML" class="pill {{ if eq .filterKategori `ML` }}active{{ end }}">#ML</a>
+                            <a href="/diskusi?kategori=DATA" class="pill {{ if eq .filterKategori `DATA` }}active{{ end }}">#DATA</a>
+                            <a href="/diskusi?kategori=TANYA" class="pill {{ if eq .filterKategori `TANYA` }}active{{ end }}">#TANYA</a>
+                        </div>
+
+                        <form method="GET" action="/diskusi" class="search-box">
+                            {{ if .filterKategori }}
+                            <input type="hidden" name="kategori" value="{{ .filterKategori }}">
+                            {{ end }}
+                            <input type="text" name="q" value="{{ .searchQuery }}" placeholder="Cari diskusi...">
+                            <button type="submit">Cari</button>
+                        </form>
+                    </div>
+
+                    <!-- DAFTAR POSTINGAN (TWEETS) -->
+                    {{ range .posts }}
+                    <article class="post-card" id="post-{{ .ID }}">
+                        <div class="post-header">
+                            <div class="post-author-info">
+                                <div class="avatar-md">{{ .Inisial }}</div>
+                                <div>
+                                    <div class="author-name-row">
+                                        <span class="author-name">{{ .UserName }}</span>
+                                        {{ if .IsUserAdmin }}
+                                        <span class="badge-admin">ADMIN HR</span>
+                                        {{ else }}
+                                        <span class="badge-track">{{ .UserTrack }}</span>
+                                        <span class="badge-tier {{ .TierClass }}">{{ .TierName }}</span>
+                                        {{ end }}
+                                    </div>
+                                    <div class="post-meta">{{ .WaktuRelatif }}</div>
+                                </div>
+                            </div>
+
+                            <div class="post-right-meta">
+                                <span class="topic-tag">#{{ .Kategori }}</span>
+                                {{ if .CanDelete }}
+                                <form method="POST" action="/diskusi/{{ .ID }}/delete"
+                                    onsubmit="return confirm('Hapus postingan diskusi ini?');">
+                                    <button type="submit" class="btn-del-mini" title="Hapus Postingan">Hapus</button>
+                                </form>
+                                {{ end }}
+                            </div>
+                        </div>
+
+                        <div class="post-content">{{ .Konten }}</div>
+
+                        <div class="post-actions">
+                            <button type="button" class="action-btn" onclick="focusReply({{ .ID }})">
+                                <span>&#128172; {{ .CommentsCount }} Komentar</span>
+                            </button>
+
+                            <button type="button" id="like-btn-{{ .ID }}"
+                                class="action-btn {{ if .IsLiked }}liked{{ end }}" onclick="toggleLike({{ .ID }})">
+                                <span>&#9829; <span id="like-count-{{ .ID }}">{{ .LikesCount }}</span> Suka</span>
+                            </button>
+                        </div>
+
+                        <!-- THREAD BALASAN KOMENTAR -->
+                        <div class="comments-section">
+                            {{ range .Comments }}
+                            <div class="comment-item">
+                                <div class="comment-top">
+                                    <div class="comment-author">
+                                        <span class="avatar-xs">{{ .Inisial }}</span>
+                                        <strong>{{ .UserName }}</strong>
+                                        {{ if .IsUserAdmin }}
+                                        <span class="badge-admin">ADMIN</span>
+                                        {{ else }}
+                                        <span class="badge-track">{{ .UserTrack }}</span>
+                                        {{ end }}
+                                        <span style="font-size: 11px; color: #94a3b8;">• {{ .WaktuRelatif }}</span>
+                                    </div>
+
+                                    {{ if .CanDelete }}
+                                    <form method="POST" action="/diskusi/komentar/{{ .ID }}/delete"
+                                        onsubmit="return confirm('Hapus komentar ini?');">
+                                        <button type="submit" class="btn-del-mini">Hapus</button>
+                                    </form>
+                                    {{ end }}
+                                </div>
+                                <div class="comment-text">{{ .Konten }}</div>
+                            </div>
+                            {{ end }}
+
+                            <form method="POST" action="/diskusi/{{ .ID }}/komentar" class="reply-form">
+                                <input type="text" id="reply-input-{{ .ID }}" name="konten"
+                                    placeholder="Tulis balasan untuk {{ .UserName }}..." required>
+                                <button type="submit">Balas</button>
+                            </form>
+                        </div>
+                    </article>
+                    {{ else }}
+                    <div class="post-card" style="text-align: center; padding: 36px; color: #64748b;">
+                        Belum ada diskusi pada kategori ini. Jadilah yang pertama memulai obrolan!
+                    </div>
+                    {{ end }}
+                </div>
+
+                <!-- KOLOM KANAN: WIDGET STATISTIK & TOPIK -->
+                <aside>
+                    <div class="widget-card">
+                        <h3>Aktivitas Komunitas</h3>
+                        <div class="widget-stats">
+                            <div class="w-stat">
+                                <div class="num">{{ .totalPosts }}</div>
+                                <div class="lbl">Total Postingan</div>
+                            </div>
+                            <div class="w-stat">
+                                <div class="num" style="color: #059669;">{{ .totalComments }}</div>
+                                <div class="lbl">Total Balasan</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="widget-card">
+                        <h3>Kanal Diskusi Divisi</h3>
+                        <ul class="trend-list">
+                            <li><a href="/diskusi?kategori=BE"><span>#BE — Backend &
+                                        Golang</span><span>&rarr;</span></a></li>
+                            <li><a href="/diskusi?kategori=FE"><span>#FE — Frontend &
+                                        UI/UX</span><span>&rarr;</span></a></li>
+                            <li><a href="/diskusi?kategori=ML"><span>#ML — Machine
+                                        Learning</span><span>&rarr;</span></a></li>
+                            <li><a href="/diskusi?kategori=DATA"><span>#DATA — Data
+                                        Analytics</span><span>&rarr;</span></a></li>
+                            <li><a href="/diskusi?kategori=TANYA"><span>#TANYA — Bantuan
+                                        Teknis</span><span>&rarr;</span></a></li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Penghitung karakter real-time (maksimal 500 karakter)
+        const textarea = document.getElementById('postTextarea');
+        const charCount = document.getElementById('charCount');
+        if (textarea && charCount) {
+            textarea.addEventListener('input', function () {
+                charCount.textContent = `${this.value.length} / 500`;
+            });
+        }
+
+        // Fokus otomatis ke kolom input komentar saat tombol Komentar diklik
+        function focusReply(postId) {
+            const input = document.getElementById('reply-input-' + postId);
+            if (input) input.focus();
+        }
+
+        // Toggle Like via Fetch API tanpa reload halaman
+        async function toggleLike(postId) {
+            const res = await fetch('/diskusi/' + postId + '/like', { method: 'POST' });
+            if (!res.ok) return;
+            const data = await res.json();
+
+            const btn = document.getElementById('like-btn-' + postId);
+            const countEl = document.getElementById('like-count-' + postId);
+            if (countEl) countEl.textContent = data.likes_count;
+            if (btn) {
+                if (data.liked) {
+                    btn.classList.add('liked');
+                } else {
+                    btn.classList.remove('liked');
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

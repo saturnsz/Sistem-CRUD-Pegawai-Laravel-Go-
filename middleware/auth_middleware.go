@@ -8,7 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// AuthRequired memastikan pengguna sudah login
 func AuthRequired() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session := sessions.Default(c)
@@ -22,7 +21,6 @@ func AuthRequired() gin.HandlerFunc {
 				c.Abort()
 				return
 			}
-
 			c.Redirect(http.StatusFound, "/login")
 			c.Abort()
 			return
@@ -33,26 +31,44 @@ func AuthRequired() gin.HandlerFunc {
 			role = "user"
 		}
 
+		track, ok := session.Get("user_track").(string)
+		if !ok || track == "" {
+			track = "FE"
+		}
+
 		c.Set("user_id", userID)
 		c.Set("user_name", session.Get("user_name"))
 		c.Set("user_role", role)
+		c.Set("user_track", track)
 		c.Next()
 	}
 }
 
-// AdminOnly memastikan hanya pengguna dengan role 'admin' yang bisa melakukan perubahan data
 func AdminOnly() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		role := c.GetString("user_role")
-
-		if role != "admin" {
+		if c.GetString("user_role") != "admin" {
+			if strings.HasPrefix(c.Request.URL.Path, "/admin") {
+				c.Redirect(http.StatusFound, "/")
+				c.Abort()
+				return
+			}
 			c.JSON(http.StatusForbidden, gin.H{
-				"error": "Akses terlarang (403): Hanya Admin yang diizinkan menambah, mengubah, atau menghapus data.",
+				"error": "Akses terlarang (403): Fitur ini khusus untuk Admin.",
 			})
 			c.Abort()
 			return
 		}
+		c.Next()
+	}
+}
 
+func UserOnly() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if c.GetString("user_role") != "user" {
+			c.Redirect(http.StatusFound, "/admin/nilai")
+			c.Abort()
+			return
+		}
 		c.Next()
 	}
 }

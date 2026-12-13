@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pusat Pembelajaran - TechCorp Quest</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            color: #0f172a;
+        }
+
+        .page-header p {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        /* STEP 1: PILIH ROLE TRACK */
+        .role-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .role-tab-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            text-decoration: none;
+            color: #1e293b;
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .role-tab-card:hover {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .role-tab-card.active {
+            border-color: #0284c7;
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+        }
+
+        .role-pill {
+            display: inline-block;
+            background: #0f172a;
+            color: #38bdf8;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .role-tab-card.active .role-pill {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        .role-tab-card h3 {
+            font-size: 15px;
+            margin-bottom: 4px;
+            color: #0f172a;
+        }
+
+        .role-tab-card span {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* STEP 2 & 3: DAFTAR MODUL + RUANG BELAJAR */
+        .learning-workspace {
+            display: grid;
+            grid-template-columns: 310px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .learning-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .syllabus-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .syllabus-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .module-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .module-item {
+            display: block;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1e293b;
+            transition: all 0.15s;
+        }
+
+        .module-item:hover {
+            border-color: #0284c7;
+            background: #f0f9ff;
+        }
+
+        .module-item.active {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .module-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .modul-num {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0284c7;
+        }
+
+        .module-item.active .modul-num {
+            color: #38bdf8;
+        }
+
+        .done-badge {
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .module-item-title {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .module-item-meta {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .module-item.active .module-item-meta {
+            color: #94a3b8;
+        }
+
+        /* CONTENT VIEWER CARD */
+        .viewer-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .viewer-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+        }
+
+        .viewer-header h2 {
+            font-size: 22px;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .viewer-header p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        /* TAB MATERI BACA VS MATERI VIDEO */
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+
+        .mode-tab {
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            color: #475569;
+            background: #f1f5f9;
+            transition: all 0.2s;
+        }
+
+        .mode-tab:hover {
+            background: #e2e8f0;
+        }
+
+        .mode-tab.active {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        /* READING CONTENT */
+        .reading-body p {
+            font-size: 15px;
+            color: #1e293b;
+            line-height: 1.75;
+            margin-bottom: 16px;
+        }
+
+        .code-section {
+            margin-top: 20px;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            overflow-x: auto;
+        }
+
+        .code-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #38bdf8;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .code-section pre {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13.5px;
+            line-height: 1.55;
+            white-space: pre;
+        }
+
+        /* VIDEO STAGE PLACEHOLDER & PLAYER */
+        .video-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px;
+            color: #ffffff;
+            border: 2px dashed #334155;
+        }
+
+        .video-stage iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .play-icon-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.18);
+            border: 2px solid #38bdf8;
+            color: #38bdf8;
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px auto;
+        }
+
+        .video-placeholder-box h3 {
+            font-size: 19px;
+            margin-bottom: 8px;
+            color: #f8fafc;
+        }
+
+        .video-placeholder-box p {
+            font-size: 14px;
+            color: #94a3b8;
+            max-width: 480px;
+            margin: 0 auto 14px auto;
+            line-height: 1.5;
+        }
+
+        .coming-soon-pill {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 999px;
+        }
+
+        .admin-video-box {
+            margin-top: 18px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .admin-video-box form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .admin-video-box input {
+            flex: 1;
+            min-width: 240px;
+            padding: 9px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .admin-video-box button {
+            padding: 9px 16px;
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* FOOTER AKSI SELESAI & KE QUIZ */
+        .viewer-footer {
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-complete {
+            padding: 11px 20px;
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-complete:hover {
+            background: #047857;
+        }
+
+        .completed-status {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .btn-to-quiz {
+            padding: 11px 18px;
+            background: #eff6ff;
+            color: #0284c7;
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .btn-to-quiz:hover {
+            background: #e0f2fe;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        {{ template "sidebar" . }}
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Academy & Materi Pembelajaran</h1>
+                <p>Pilih role spesialisasi, pelajari materi baca maupun video sebelum mengikuti Quiz Penilaian.</p>
+            </div>
+
+            {{ if .justCompleted }}
+            <div class="alert-success">
+                Selamat! Modul pembelajaran ditandai selesai dan Anda mendapatkan bonus +50 XP!
+            </div>
+            {{ end }}
+
+            {{ if .videoUpdated }}
+            <div class="alert-success">
+                Tautan video YouTube untuk modul ini berhasil diperbarui!
+            </div>
+            {{ end }}
+
+            <!-- LANGKAH 1: PILIH ROLE -->
+            <div class="role-selector-grid">
+                <a href="/pembelajaran?track=FE" class="role-tab-card {{ if eq .selectedTrack `FE` }}active{{ end }}">
+                    <span class="role-pill">FE</span>
+                    <h3>Frontend Engineer</h3>
+                    <span>HTML, CSS Grid, & JS Async</span>
+                </a>
+                <a href="/pembelajaran?track=BE" class="role-tab-card {{ if eq .selectedTrack `BE` }}active{{ end }}">
+                    <span class="role-pill">BE</span>
+                    <h3>Backend Engineer</h3>
+                    <span>Golang MVC, GORM, & Security</span>
+                </a>
+                <a href="/pembelajaran?track=ML" class="role-tab-card {{ if eq .selectedTrack `ML` }}active{{ end }}">
+                    <span class="role-pill">ML</span>
+                    <h3>Machine Learning</h3>
+                    <span>YOLO mAP, CBAM, & Overfitting</span>
+                </a>
+                <a href="/pembelajaran?track=DATA" class="role-tab-card {{ if eq .selectedTrack `DATA` }}active{{ end }}">
+                    <span class="role-pill">DATA</span>
+                    <h3>Data Analyst / Science</h3>
+                    <span>SQL Joins, Statistik, & CSV</span>
+                </a>
+            </div>
+
+            <!-- LANGKAH 2 & 3: DAFTAR MATERI & KONTEN BACA / VIDEO -->
+            <div class="learning-workspace">
+                <!-- KOLOM KIRI: DAFTAR MODUL ROLE -->
+                <div class="syllabus-card">
+                    <div class="syllabus-title">Silabus {{ .trackFullName }}</div>
+                    <div class="module-list">
+                        {{ range .modules }}
+                        <a href="/pembelajaran?track={{ $.selectedTrack }}&modul={{ .ID }}&tab={{ $.activeTab }}"
+                            class="module-item {{ if .IsActive }}active{{ end }}">
+                            <div class="module-top-row">
+                                <span class="modul-num">MODUL {{ .Urutan }}</span>
+                                {{ if .IsCompleted }}
+                                <span class="done-badge">SELESAI</span>
+                                {{ end }}
+                            </div>
+                            <div class="module-item-title">{{ .Judul }}</div>
+                            <div class="module-item-meta">Baca: {{ .DurasiBaca }} • Video: {{ .DurasiVideo }}</div>
+                        </a>
+                        {{ end }}
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: DETAIL MATERI BACA & VIDEO -->
+                <div class="viewer-card">
+                    <div class="viewer-header">
+                        <span class="role-pill" style="margin-bottom: 10px;">{{ .selectedTrack }} • MODUL {{
+                            .activeModule.Urutan }}</span>
+                        <h2>{{ .activeModule.Judul }}</h2>
+                        <p>{{ .activeModule.Ringkasan }}</p>
+                    </div>
+
+                    <!-- TAB PEMILIH MODE: MATERI BACA VS VIDEO -->
+                    <div class="mode-tabs">
+                        <a href="/pembelajaran?track={{ .selectedTrack }}&modul={{ .activeModule.ID }}&tab=baca"
+                            class="mode-tab {{ if eq .activeTab `baca` }}active{{ end }}">
+                            &#128214; Materi Baca ({{ .activeModule.DurasiBaca }})
+                        </a>
+                        <a href="/pembelajaran?track={{ .selectedTrack }}&modul={{ .activeModule.ID }}&tab=video"
+                            class="mode-tab {{ if eq .activeTab `video` }}active{{ end }}">
+                            &#9654; Materi Video ({{ .activeModule.DurasiVideo }})
+                        </a>
+                    </div>
+
+                    {{ if eq .activeTab "baca" }}
+                    <!-- KONTEN TAB 1: MATERI BACA -->
+                    <div class="reading-body">
+                        {{ range .paragrafList }}
+                        <p>{{ . }}</p>
+                        {{ end }}
+
+                        {{ if .activeModule.ContohKode }}
+                        <div class="code-section">
+                            <div class="code-label">Contoh Implementasi & Sintaks</div>
+                            <pre>{{ .activeModule.ContohKode }}</pre>
+                        </div>
+                        {{ end }}
+                    </div>
+
+                    {{ else }}
+                    <!-- KONTEN TAB 2: HALAMAN MATERI VIDEO (LINK YT MENYUSUL) -->
+                    <div>
+                        <div class="video-stage" {{ if .youtubeEmbedURL }}style="border:none;" {{ end }}>
+                            {{ if .youtubeEmbedURL }}
+                            <iframe src="{{ .youtubeEmbedURL }}" title="{{ .activeModule.Judul }}"
+                                allowfullscreen></iframe>
+                            {{ else }}
+                            <div class="video-placeholder-box">
+                                <div class="play-icon-circle">&#9654;</div>
+                                <h3>Video Pembelajaran Segera Hadir</h3>
+                                <p>
+                                    Halaman pemutar video untuk modul <strong>{{ .activeModule.Judul }}</strong> sudah
+                                    siap.
+                                    Tautan video YouTube akan segera ditambahkan pada slot ini.
+                                </p>
+                                <span class="coming-soon-pill">Estimasi Durasi Video: {{ .activeModule.DurasiVideo
+                                    }}</span>
+                            </div>
+                            {{ end }}
+                        </div>
+
+                        {{ if .isAdmin }}
+                        <div class="admin-video-box">
+                            <strong style="font-size: 13px; color: #0f172a;">Panel Admin: Pasang / Ganti Link Video
+                                YouTube</strong>
+                            <form method="POST" action="/pembelajaran/{{ .activeModule.ID }}/video">
+                                <input type="url" name="youtube_url" value="{{ .activeModule.YoutubeURL }}"
+                                    placeholder="Tempel link YouTube (contoh: https://www.youtube.com/watch?v=...)">
+                                <button type="submit">Simpan Link Video</button>
+                            </form>
+                        </div>
+                        {{ end }}
+                    </div>
+                    {{ end }}
+
+                    <!-- FOOTER AKSI -->
+                    <div class="viewer-footer">
+                        {{ if .isCompleted }}
+                        <span class="completed-status">&#10003; Modul Ini Sudah Anda Selesaikan</span>
+                        {{ else }}
+                        <form method="POST" action="/pembelajaran/{{ .activeModule.ID }}/selesai">
+                            <input type="hidden" name="tab" value="{{ .activeTab }}">
+                            <button type="submit" class="btn-complete">
+                                &#10003; Tandai Selesai Belajar {{ if not .isAdmin }}(+50 XP){{ end }}
+                            </button>
+                        </form>
+                        {{ end }}
+
+                        {{ if not .isAdmin }}
+                        <a href="/quiz?track={{ .selectedTrack }}" class="btn-to-quiz">
+                            Lanjut Uji Pemahaman di Quiz {{ .selectedTrack }} &rarr;
+                        </a>
+                        {{ end }}
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>
